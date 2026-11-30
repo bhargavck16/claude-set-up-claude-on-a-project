@@ -19,18 +19,12 @@ CI runs lint and tests on Node 22.
 
 - Use CommonJS (`require` / `module.exports`), not ES modules; ESLint parses files as scripts.
 - Write tests with `node:test`, `node:assert` and `supertest`, not Jest or Mocha.
-- Read and write data only through functions exported by `db/store.js`; don't keep state in route files.
+- Call functions exported by `db/store.js` for data; don't keep state in route files.
 - Return errors as `{ "error": "<message>" }` with a matching status code.
 
 ## Architecture
 
 - `server.js` builds the app, mounts the routers, and exports `app`. It calls `listen` only when run directly, so tests import `app` without opening a port. Keep that guard.
-- `routes/` has one router per resource. To add one, create the file and mount it in `server.js`.
+- `routes/` has one router per resource, and routes access data through `db/store.js`. To add a resource, create its route file and mount it in `server.js`.
 - `db/store.js` is an in-memory store. Data resets on restart, and tests in the same process share its state.
-- `.env.example` is only a sample: nothing loads `.env` automatically, so set variables in the shell.
-
-## Course constraints
-
-- Course setup work adds `CLAUDE.md`, `.claude/settings.json` and `NOTES.md`; it does not change app code.
-- The submission PR targets the main repository, not the fork.
-- Leading spaces in `.gitignore` mean `.env` is not ignored; never stage it.
+- `.env` is git-ignored and `.env.example` is only a sample. Nothing loads `.env` automatically, so set variables in the shell.
